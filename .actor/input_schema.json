@@ -1,0 +1,147 @@
+{
+  "title": "SEOForge MCP",
+  "description": "Select an action and edit its matching JSON field. Only the selected field runs. All prefills run offline-safely so smoke tests always succeed; swap in a live url or domain when auditing production sites.",
+  "type": "object",
+  "schemaVersion": 1,
+  "required": ["action"],
+  "properties": {
+    "action": {
+      "title": "Action",
+      "type": "string",
+      "description": "Choose the audit or generation tool to run.",
+      "editor": "select",
+      "enum": [
+        "audit_geo_ai_readiness",
+        "audit_email_deliverability",
+        "audit_tls_headers",
+        "check_broken_links",
+        "generate_llms_txt"
+      ],
+      "enumTitles": [
+        "GEO & AI Readiness Audit",
+        "Email Deliverability DNS Audit",
+        "TLS & Security Headers Audit",
+        "Broken Link Checker",
+        "Generate llms.txt"
+      ],
+      "default": "audit_geo_ai_readiness",
+      "prefill": "audit_geo_ai_readiness"
+    },
+    "audit_geo_ai_readiness": {
+      "title": "GEO & AI Readiness Audit",
+      "type": "object",
+      "editor": "json",
+      "description": "Supply a public url OR inline html/robotsTxt/llmsTxt/baseUrl for deterministic offline auditing.",
+      "prefill": {
+        "baseUrl": "https://acme-analytics.example",
+        "html": "<!doctype html><html lang=\"en\"><head><title>Acme Analytics — AI-Ready Product Intelligence</title><meta name=\"description\" content=\"Acme Analytics turns product telemetry into real-time retention insights, executive dashboards, and automated anomaly alerts for SaaS teams.\"><link rel=\"canonical\" href=\"https://acme-analytics.example/\"><meta property=\"og:title\" content=\"Acme Analytics\"><meta property=\"og:description\" content=\"Real-time retention insights for SaaS teams.\"><meta property=\"og:image\" content=\"https://acme-analytics.example/og.png\"><script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@type\":\"SoftwareApplication\",\"name\":\"Acme Analytics\",\"applicationCategory\":\"BusinessApplication\"}</script></head><body><main><h1>Product Intelligence for Modern SaaS</h1><p>Acme Analytics helps growth, engineering, and finance teams track activation funnels, net dollar retention, cohort behavior, and live feature adoption without fragile SQL pipelines. Connect Stripe, Segment, or Snowflake in minutes to uncover churn risk before renewals slip and deliver reliable benchmarks across every executive review.</p><h2>Key Capabilities</h2><p>Automated anomaly detection, self-serve funnel breakdowns, and deterministic revenue attribution give product managers clear answers in seconds rather than days.</p><a href=\"/docs\">Documentation</a> <a href=\"/pricing\">Pricing</a></main></body></html>",
+        "robotsTxt": "User-agent: *\nAllow: /\n\nUser-agent: GPTBot\nAllow: /\n\nUser-agent: ClaudeBot\nAllow: /\n\nSitemap: https://acme-analytics.example/sitemap.xml\n",
+        "llmsTxt": "# Acme Analytics\n\n> Real-time product intelligence and retention analytics for SaaS teams.\n\n## Core Pages\n- [Documentation](https://acme-analytics.example/docs): Setup guides and API references.\n- [Pricing](https://acme-analytics.example/pricing): Transparent usage plans.\n"
+      }
+    },
+    "audit_email_deliverability": {
+      "title": "Email Deliverability DNS Audit",
+      "type": "object",
+      "editor": "json",
+      "description": "Supply a domain to query live MX, SPF, DMARC, MTA-STS, TLS-RPT, and BIMI DNS records (or pass mockDns for offline deterministic checks).",
+      "prefill": {
+        "domain": "acme-analytics.example",
+        "mockDns": {
+          "mx": [
+            { "exchange": "aspmx.l.google.com", "priority": 1 },
+            { "exchange": "alt1.aspmx.l.google.com", "priority": 5 }
+          ],
+          "txt": ["v=spf1 include:_spf.google.com -all"],
+          "spfIncludes": {
+            "_spf.google.com": ["v=spf1 ip4:209.85.128.0/17 ~all"]
+          },
+          "dmarc": ["v=DMARC1; p=reject; rua=mailto:dmarc@acme-analytics.example; pct=100"],
+          "mtaSts": ["v=STSv1; id=20260101T000000Z"],
+          "tlsRpt": ["v=TLSRPTv1; rua=mailto:tlsrpt@acme-analytics.example"],
+          "bimi": ["v=BIMI1; l=https://acme-analytics.example/brand/logo.svg"]
+        }
+      }
+    },
+    "audit_tls_headers": {
+      "title": "TLS & Security Headers Audit",
+      "type": "object",
+      "editor": "json",
+      "description": "Supply a public https:// url (or mockResponse for offline checks) to grade TLS certificate health and OWASP security headers.",
+      "prefill": {
+        "mockResponse": {
+          "url": "https://acme-analytics.example/",
+          "statusCode": 200,
+          "headers": {
+            "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+            "content-security-policy": "default-src 'self'; object-src 'none'; frame-ancestors 'none'",
+            "x-content-type-options": "nosniff",
+            "x-frame-options": "DENY",
+            "referrer-policy": "strict-origin-when-cross-origin",
+            "permissions-policy": "camera=(), microphone=(), geolocation=()"
+          },
+          "tls": {
+            "protocol": "TLSv1.3",
+            "cipher": "TLS_AES_256_GCM_SHA384",
+            "authorized": true,
+            "issuer": "Let's Encrypt R10",
+            "subject": "acme-analytics.example",
+            "validFrom": "2026-01-01T00:00:00Z",
+            "validTo": "2026-04-01T00:00:00Z",
+            "daysRemaining": 75
+          }
+        }
+      }
+    },
+    "check_broken_links": {
+      "title": "Broken Link Checker",
+      "type": "object",
+      "editor": "json",
+      "description": "Supply up to 50 public urls OR inline html + baseUrl to extract and verify links with bounded concurrency (optional mockStatuses for offline checks).",
+      "prefill": {
+        "baseUrl": "https://acme-analytics.example",
+        "html": "<nav><a href=\"/docs\">Docs</a><a href=\"/old-pricing\">Old Pricing</a><a href=\"/missing-page\">Broken</a></nav>",
+        "mockStatuses": {
+          "https://acme-analytics.example/docs": { "status": 200, "latencyMs": 42 },
+          "https://acme-analytics.example/old-pricing": {
+            "status": 301,
+            "redirectTo": "https://acme-analytics.example/pricing",
+            "latencyMs": 30
+          },
+          "https://acme-analytics.example/pricing": { "status": 200, "latencyMs": 35 },
+          "https://acme-analytics.example/missing-page": { "status": 404, "latencyMs": 28 }
+        }
+      }
+    },
+    "generate_llms_txt": {
+      "title": "Generate llms.txt",
+      "type": "object",
+      "editor": "json",
+      "description": "Provide siteName, summary, and pages to produce a spec-compliant /llms.txt stored in Key-Value Store.",
+      "prefill": {
+        "siteName": "Acme Analytics",
+        "summary": "Real-time product intelligence, cohort retention analytics, and automated anomaly alerts for SaaS teams.",
+        "fileName": "llms.txt",
+        "pages": [
+          {
+            "title": "Quickstart Guide",
+            "url": "https://acme-analytics.example/docs/quickstart",
+            "description": "Connect Stripe or Segment and launch your first retention dashboard in 5 minutes.",
+            "section": "Documentation"
+          },
+          {
+            "title": "REST & MCP API Reference",
+            "url": "https://acme-analytics.example/docs/api",
+            "description": "Query funnel metrics, cohorts, and revenue attribution programmatically.",
+            "section": "Documentation"
+          },
+          {
+            "title": "Pricing",
+            "url": "https://acme-analytics.example/pricing",
+            "description": "Self-serve and enterprise plans with transparent event volume pricing.",
+            "section": "Product"
+          }
+        ]
+      }
+    }
+  }
+}

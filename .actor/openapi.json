@@ -1,0 +1,218 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "SEOForge MCP API",
+    "version": "1.0.0",
+    "description": "Pure Node.js Apify Standby MCP Server & REST API for Technical SEO, GEO/AI Readiness (llms.txt + AI crawler audits), Email Deliverability DNS (MX/SPF/DMARC/MTA-STS/TLS-RPT/BIMI), TLS Certificate & OWASP Security Headers, and SSRF-safe Broken Link Checking."
+  },
+  "servers": [
+    {
+      "url": "https://juicy-attic--seoforge-mcp.apify.actor",
+      "description": "Apify Cloud Standby Server"
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "operationId": "healthCheck",
+        "summary": "Server readiness check",
+        "responses": {
+          "200": {
+            "description": "Service is healthy and ready",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": { "type": "string", "example": "ok" },
+                    "server": { "type": "string", "example": "seoforge-mcp" },
+                    "version": { "type": "string", "example": "1.0.0" },
+                    "tools": { "type": "array", "items": { "type": "string" } }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/openapi.json": {
+      "get": {
+        "operationId": "getOpenApiSchema",
+        "summary": "Return this OpenAPI 3.1.0 specification",
+        "responses": {
+          "200": {
+            "description": "OpenAPI 3.1.0 JSON document"
+          }
+        }
+      }
+    },
+    "/mcp": {
+      "post": {
+        "operationId": "mcpEndpoint",
+        "summary": "Model Context Protocol (Streamable HTTP) endpoint",
+        "description": "Stateless Streamable HTTP MCP transport exposing audit_geo_ai_readiness, audit_email_deliverability, audit_tls_headers, check_broken_links, and generate_llms_txt.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "type": "object" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "JSON-RPC 2.0 MCP response" }
+        }
+      }
+    },
+    "/api/tools/audit_geo_ai_readiness": {
+      "post": {
+        "operationId": "auditGeoAiReadiness",
+        "summary": "Audit GEO / AI search readiness (robots.txt AI crawlers, /llms.txt, JSON-LD, OpenGraph, headings, SSR ratio)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "url": { "type": "string", "format": "uri", "example": "https://example.com" },
+                  "html": { "type": "string" },
+                  "robotsTxt": { "type": "string" },
+                  "llmsTxt": { "type": "string" },
+                  "baseUrl": { "type": "string", "format": "uri" },
+                  "timeoutMs": { "type": "integer", "minimum": 1000, "maximum": 20000, "default": 10000 }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "GEO readiness score (0-100), grade, crawler breakdown, fix checklist, and starter llms.txt" }
+        }
+      }
+    },
+    "/api/tools/audit_email_deliverability": {
+      "post": {
+        "operationId": "auditEmailDeliverability",
+        "summary": "Audit MX, SPF (RFC 7208 lookup count), DMARC, MTA-STS, TLS-RPT, and BIMI DNS records",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["domain"],
+                "properties": {
+                  "domain": { "type": "string", "example": "example.com" },
+                  "dkimSelectors": { "type": "array", "items": { "type": "string" }, "maxItems": 5 },
+                  "timeoutMs": { "type": "integer", "minimum": 1000, "maximum": 20000, "default": 8000 },
+                  "mockDns": { "type": "object" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Deliverability score (0-100), grade, protocol findings, and copy-paste DNS fix records" }
+        }
+      }
+    },
+    "/api/tools/audit_tls_headers": {
+      "post": {
+        "operationId": "auditTlsHeaders",
+        "summary": "Audit HTTPS TLS certificate validity/protocol and OWASP HTTP security headers",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "url": { "type": "string", "format": "uri", "example": "https://example.com" },
+                  "timeoutMs": { "type": "integer", "minimum": 1000, "maximum": 20000, "default": 10000 },
+                  "mockResponse": { "type": "object" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "TLS certificate metadata, OWASP security header scores, Grade A-F, and remediation guide" }
+        }
+      }
+    },
+    "/api/tools/check_broken_links": {
+      "post": {
+        "operationId": "checkBrokenLinks",
+        "summary": "Check up to 50 URLs or extract links from HTML with bounded concurrent HEAD/GET checks and redirect chains",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "urls": { "type": "array", "items": { "type": "string", "format": "uri" }, "maxItems": 50 },
+                  "html": { "type": "string" },
+                  "baseUrl": { "type": "string", "format": "uri" },
+                  "includeAssets": { "type": "boolean", "default": false },
+                  "concurrency": { "type": "integer", "minimum": 1, "maximum": 10, "default": 5 },
+                  "timeoutMs": { "type": "integer", "minimum": 1000, "maximum": 15000, "default": 8000 },
+                  "maxRedirects": { "type": "integer", "minimum": 0, "maximum": 10, "default": 5 },
+                  "mockStatuses": { "type": "object" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Classified 2xx/3xx/4xx/5xx/timeout/error summary, broken link list, and redirect chains" }
+        }
+      }
+    },
+    "/api/tools/generate_llms_txt": {
+      "post": {
+        "operationId": "generateLlmsTxt",
+        "summary": "Generate a spec-compliant /llms.txt file stored in Key-Value Store with optional base64 output",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["siteName", "summary", "pages"],
+                "properties": {
+                  "siteName": { "type": "string", "example": "Acme Analytics" },
+                  "summary": { "type": "string" },
+                  "details": { "type": "string" },
+                  "siteUrl": { "type": "string", "format": "uri" },
+                  "fileName": { "type": "string", "default": "llms.txt" },
+                  "includeBase64": { "type": "boolean", "default": false },
+                  "pages": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 500,
+                    "items": {
+                      "type": "object",
+                      "required": ["title", "url"],
+                      "properties": {
+                        "title": { "type": "string" },
+                        "url": { "type": "string" },
+                        "description": { "type": "string" },
+                        "section": { "type": "string" }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Generated llms.txt content, Key-Value Store download URL, and optional base64" }
+        }
+      }
+    }
+  }
+}

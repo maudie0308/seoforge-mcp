@@ -1,0 +1,15 @@
+{
+  "actorSpecification": 1,
+  "name": "seoforge-mcp",
+  "title": "SEOForge MCP",
+  "version": "1.0",
+  "usesStandbyMode": true,
+  "webServerMcpPath": "/mcp",
+  "webServerSchema": "./openapi.json",
+  "dockerfile": "../Dockerfile",
+  "input": "./input_schema.json",
+  "output": "./output_schema.json",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  }
+}

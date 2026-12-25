@@ -1,0 +1,31 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "type": "object",
+    "properties": {
+      "action": { "type": "string", "title": "Action" },
+      "target": { "type": "string", "title": "Target" },
+      "score": { "type": "integer", "title": "Score" },
+      "grade": { "type": "string", "title": "Grade" },
+      "downloadUrl": { "type": "string", "title": "Download URL" }
+    }
+  },
+  "views": {
+    "overview": {
+      "title": "Audit & Generation Summary",
+      "transformation": {
+        "fields": ["action", "target", "score", "grade", "downloadUrl"]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "action": { "label": "Tool Action", "format": "text" },
+          "target": { "label": "Target URL / Domain", "format": "text" },
+          "score": { "label": "Score (0-100)", "format": "number" },
+          "grade": { "label": "Grade", "format": "text" },
+          "downloadUrl": { "label": "Download URL", "format": "link" }
+        }
+      }
+    }
+  }
+}

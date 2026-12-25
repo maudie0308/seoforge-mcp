@@ -1,0 +1,20 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "SEOForge MCP Output",
+  "description": "Structured audit reports in the default dataset and generated llms.txt files in the default key-value store.",
+  "type": "object",
+  "properties": {
+    "results": {
+      "type": "string",
+      "title": "Audit Results Dataset",
+      "description": "Structured GEO/AI readiness, email deliverability, TLS/security header, broken link, and llms.txt generation outputs.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    },
+    "artifacts": {
+      "type": "string",
+      "title": "Generated Files (Key-Value Store)",
+      "description": "Spec-compliant llms.txt files stored in the default key-value store.",
+      "template": "{{links.apiDefaultKeyValueStoreUrl}}/keys"
+    }
+  }
+}
