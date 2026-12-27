@@ -16,4 +16,5 @@ COPY --chown=1000:1000 package*.json ./
 RUN npm ci --omit=dev --no-audit && npm cache clean --force
 COPY --from=build --chown=1000:1000 /opt/seoforge/dist ./dist
 COPY --chown=1000:1000 .actor/openapi.json ./.actor/openapi.json
+EXPOSE 8080
 CMD ["npm", "start"]

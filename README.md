@@ -4,6 +4,8 @@
 [![MCP Streamable HTTP](https://img.shields.io/badge/MCP-Streamable%20HTTP-5144DC?style=for-the-badge)](https://apify.com/juicy_attic/seoforge-mcp)
 [![Commercial Support](https://img.shields.io/badge/PayPal-Commercial%20License-00457C?style=for-the-badge&logo=paypal)](https://paypal.me/maxmaudie0308)
 
+[![SEOForge MCP connector](https://glama.ai/mcp/connectors/io.github.maudie0308/seoforge-mcp/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.maudie0308/seoforge-mcp)
+
 > **Hosted Cloud Endpoint (Live on Apify Store)**: [`https://apify.com/juicy_attic/seoforge-mcp`](https://apify.com/juicy_attic/seoforge-mcp) · **Studio Catalog**: [`https://maudie0308.github.io/max-ai-studio/`](https://maudie0308.github.io/max-ai-studio/)
 
 Give AI agents (**Claude, ChatGPT, Codex, Cursor, Windsurf**) and automation workflows (**n8n, Make, Zapier**) instant, deterministic **Technical SEO, Generative Engine Optimization (GEO), Email Deliverability DNS, TLS/OWASP Security Header, and Broken Link** auditing — powered by pure Node.js (`dns`, `tls`, `http`/`https`, WHATWG `parse5`) with **zero headless browser overhead** and **strict DNS-pinned SSRF protection**.
