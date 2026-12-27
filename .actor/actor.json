@@ -3,6 +3,8 @@
   "name": "seoforge-mcp",
   "title": "SEOForge MCP",
   "version": "1.0",
+  "minMemoryMbytes": 256,
+  "maxMemoryMbytes": 1024,
   "usesStandbyMode": true,
   "webServerMcpPath": "/mcp",
   "webServerSchema": "./openapi.json",
